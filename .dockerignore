@@ -1,0 +1,67 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# 虚拟环境
+venv/
+.venv/
+env/
+.env.local
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# 模型文件（太大不打包，通过挂载或自动下载）
+rag_qa/models/*
+!rag_qa/models/.gitkeep
+
+# 数据文件
+data/medicine_data/
+*.csv
+*.json
+!package.json
+
+# 日志文件
+logs/
+*.log
+
+# 配置文件（敏感信息）
+.env
+.env.local
+config.local.ini
+
+# 临时文件
+*.tmp
+*.temp
+.cache/
+
+# Git
+.git/
+.gitignore
+
+# Docker
+.docker/
+
+# 测试文件
+tests/
+.pytest_cache/
+.coverage
+
+# 文档
+docs/
+*.md
+!README.md
+
+# 初始化数据（单独挂载）
+init/

@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>文档上传 - 医疗用药智能问答系统</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#4a8fe3",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#121820",
+                    },
+                    fontFamily: {
+                        "display": ["Manrope", "sans-serif"]
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Manrope', 'Noto Sans SC', sans-serif;
+        }
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .gradient-bg {
+            background: radial-gradient(circle at top right, rgba(74, 144, 226, 0.15), transparent),
+                        radial-gradient(circle at bottom left, rgba(139, 92, 246, 0.1), transparent),
+                        #f6f7f8;
+        }
+        .upload-zone {
+            border: 2px dashed rgba(74, 143, 227, 0.4);
+            transition: all 0.3s ease;
+        }
+        .upload-zone:hover, .upload-zone.dragover {
+            border-color: #4a8fe3;
+            background: rgba(74, 143, 227, 0.05);
+        }
+        .progress-bar {
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-background-light font-display text-slate-900 min-h-screen">
+    <div class="flex flex-col min-h-screen gradient-bg">
+        <!-- Navigation Bar -->
+        <header class="glass-nav sticky top-0 z-50 px-8 py-4 flex items-center justify-between border-b border-primary/10">
+            <div class="flex items-center gap-3">
+                <div class="bg-primary p-2 rounded-lg flex items-center justify-center shadow-lg shadow-primary/20">
+                    <span class="material-symbols-outlined text-white text-2xl">medical_services</span>
+                </div>
+                <h1 class="text-xl font-bold tracking-tight text-slate-900">医疗用药智能问答系统</h1>
+            </div>
+            <nav class="flex items-center gap-10">
+                <a class="text-slate-600 hover:text-primary transition-colors flex items-center gap-1.5 font-medium text-sm" href="/">
+                    <span class="material-symbols-outlined text-lg">home</span>
+                    首页
+                </a>
+                <a class="text-slate-600 hover:text-primary transition-colors flex items-center gap-1.5 font-medium text-sm" href="/chat">
+                    <span class="material-symbols-outlined text-lg">chat_bubble</span>
+                    智能问答
+                </a>
+                <a class="text-primary font-bold flex items-center gap-1.5 text-sm border-b-2 border-primary pb-1" href="/static/upload.html">
+                    <span class="material-symbols-outlined text-lg">upload_file</span>
+                    文档上传
+                </a>
+                <a class="text-slate-600 hover:text-primary transition-colors flex items-center gap-1.5 font-medium text-sm" href="/static/knowledge.html">
+                    <span class="material-symbols-outlined text-lg">menu_book</span>
+                    知识库
+                </a>
+            </nav>
+            <div class="flex items-center gap-4">
+                <a class="text-slate-600 hover:text-primary transition-colors flex items-center gap-1.5 font-medium text-sm" href="#">
+                    <span class="material-symbols-outlined text-lg">person</span>
+                    个人中心
+                </a>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="flex-1 w-full max-w-7xl mx-auto px-8 py-10 grid grid-cols-12 gap-8">
+            <!-- Left & center Content -->
+            <div class="col-span-9 flex flex-col gap-8">
+                <!-- Title Section -->
+                <div class="flex flex-col gap-1">
+                    <h2 class="text-3xl font-extrabold text-slate-900">上传说明书文档</h2>
+                    <p class="text-slate-500">上传您的药品说明书或临床用药指南，系统将基于文档为您提供专业问答。</p>
+                </div>
+
+                <!-- Tab Navigation -->
+                <div class="flex gap-2 border-b border-slate-200">
+                    <button onclick="switchTab('file')" id="tabFile" class="px-6 py-3 text-sm font-bold text-primary border-b-2 border-primary -mb-px transition-colors">
+                        <span class="material-symbols-outlined text-lg align-middle mr-1">cloud_upload</span>
+                        文件上传
+                    </button>
+                    <button onclick="switchTab('text')" id="tabText" class="px-6 py-3 text-sm font-medium text-slate-500 hover:text-slate-700 transition-colors">
+                        <span class="material-symbols-outlined text-lg align-middle mr-1">article</span>
+                        文本输入
+                    </button>
+                    <button onclick="switchTab('qa')" id="tabQA" class="px-6 py-3 text-sm font-medium text-slate-500 hover:text-slate-700 transition-colors">
+                        <span class="material-symbols-outlined text-lg align-middle mr-1">question_answer</span>
+                        问答对
+                    </button>
+                </div>
+
+                <!-- File Upload Tab -->
+                <div id="fileTab" class="flex flex-col gap-6">
+                    <div id="uploadZone" class="upload-zone bg-white/80 rounded-xl p-12 flex flex-col items-center justify-center gap-6 cursor-pointer shadow-sm group">
+                        <div class="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
+                            <span class="material-symbols-outlined text-primary text-5xl">cloud_upload</span>
+                        </div>
+                        <div class="text-center">
+                            <p class="text-xl font-bold text-slate-800">将文件拖拽至此，或 <span class="text-primary underline">点击上传</span></p>
+                            <p class="text-slate-400 mt-2 text-sm">支持 PDF, TXT, DOC, DOCX 格式，单个文件大小不超过 25MB</p>
+                        </div>
+                        <input type="file" id="fileInput" class="hidden" multiple accept=".pdf,.txt,.doc,.docx"/>
+                        <button onclick="document.getElementById('fileInput').click()" class="bg-primary text-white px-8 py-3 rounded-lg font-bold shadow-lg shadow-primary/20 hover:brightness-105 active:scale-95 transition-all">
+                            选择本地文件
+                        </button>
+                    </div>
+
+                    <!-- Upload Progress -->
+                    <div id="uploadProgress" class="hidden bg-white/80 rounded-xl p-6 shadow-sm">
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center">
+                                <span class="material-symbols-outlined text-primary animate-spin">sync</span>
+                            </div>
+                            <div class="flex-1">
+                                <p class="font-bold text-slate-800">正在上传文件...</p>
+                                <p id="uploadFileName" class="text-sm text-slate-500"></p>
+                            </div>
+                            <span id="uploadPercent" class="text-primary font-bold">0%</span>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-full h-2">
+                            <div id="progressBar" class="progress-bar bg-primary h-2 rounded-full" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <!-- File List -->
+                    <div id="fileListContainer" class="hidden bg-white/60 rounded-xl p-6 shadow-sm">
+                        <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-primary">inventory_2</span>
+                            待上传文件
+                        </h3>
+                        <div id="fileList" class="space-y-3"></div>
+                        <div class="flex items-center gap-4 mt-6 pt-4 border-t border-slate-100">
+                            <select id="fileSource" class="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary">
+                                <option value="medicine">药品说明书</option>
+                                <option value="guide">用药指南</option>
+                                <option value="instruction">使用说明</option>
+                            </select>
+                            <button onclick="uploadFiles()" class="bg-primary text-white px-8 py-2.5 rounded-lg font-bold shadow-lg shadow-primary/20 hover:brightness-105 transition-all">
+                                开始上传
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Text Input Tab -->
+                <div id="textTab" class="hidden flex flex-col gap-6">
+                    <div class="bg-white/80 rounded-xl p-6 shadow-sm">
+                        <label class="block text-sm font-bold text-slate-700 mb-2">文档内容</label>
+                        <textarea id="textContent" rows="8" class="w-full border border-slate-200 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-primary resize-none" placeholder="请粘贴药品说明书或用药指南内容..."></textarea>
+                        <div class="flex items-center gap-4 mt-4">
+                            <select id="textSource" class="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-4 py-2.5 text-sm">
+                                <option value="medicine">药品说明书</option>
+                                <option value="guide">用药指南</option>
+                                <option value="instruction">使用说明</option>
+                            </select>
+                            <button onclick="uploadText()" class="bg-primary text-white px-8 py-2.5 rounded-lg font-bold shadow-lg shadow-primary/20 hover:brightness-105 transition-all">
+                                提交
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- QA Tab -->
+                <div id="qaTab" class="hidden flex flex-col gap-6">
+                    <div class="bg-white/80 rounded-xl p-6 shadow-sm">
+                        <div class="grid grid-cols-1 gap-4">
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-2">问题</label>
+                                <input type="text" id="qaQuestion" class="w-full border border-slate-200 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-primary" placeholder="请输入问题...">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-2">答案</label>
+                                <textarea id="qaAnswer" rows="4" class="w-full border border-slate-200 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-primary resize-none" placeholder="请输入答案..."></textarea>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-bold text-slate-700 mb-2">分类</label>
+                                    <select id="qaCategory" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-2.5 text-sm">
+                                        <option value="general">通用</option>
+                                        <option value="dosage">用法用量</option>
+                                        <option value="side-effect">不良反应</option>
+                                        <option value="interaction">药物相互作用</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold text-slate-700 mb-2">关键词（可选）</label>
+                                    <input type="text" id="qaKeywords" class="w-full border border-slate-200 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary" placeholder="用逗号分隔">
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="uploadQA()" class="mt-6 w-full bg-primary text-white py-3 rounded-lg font-bold shadow-lg shadow-primary/20 hover:brightness-105 transition-all">
+                            添加问答对
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Status Message -->
+                <div id="statusMessage" class="hidden rounded-xl p-4 font-medium text-sm"></div>
+
+                <!-- Uploaded Files Table -->
+                <div class="bg-white/60 rounded-xl p-6 shadow-sm">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-primary">inventory</span>
+                            已上传文件
+                        </h3>
+                        <span id="fileCount" class="text-sm text-slate-500">共计 0 个文档</span>
+                    </div>
+                    <div id="emptyState" class="text-center py-12 text-slate-400">
+                        <span class="material-symbols-outlined text-5xl mb-3 block">folder_open</span>
+                        <p>暂无上传文件</p>
+                        <p class="text-sm mt-1">上传文档后将在此显示</p>
+                    </div>
+                    <div id="uploadedTable" class="hidden overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead>
+                                <tr class="text-slate-400 text-sm uppercase tracking-wider border-b border-slate-100">
+                                    <th class="pb-4 font-medium">文件名</th>
+                                    <th class="pb-4 font-medium">来源</th>
+                                    <th class="pb-4 font-medium">状态</th>
+                                    <th class="pb-4 font-medium">切块数</th>
+                                </tr>
+                            </thead>
+                            <tbody id="uploadedList" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Sidebar -->
+            <div class="col-span-3 flex flex-col gap-6">
+                <!-- Upload Guide -->
+                <div class="bg-white/80 rounded-xl p-6 shadow-sm">
+                    <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary">info</span>
+                        上传指南
+                    </h3>
+                    <div class="space-y-5">
+                        <div class="flex gap-4">
+                            <div class="bg-primary/10 text-primary rounded-lg p-2 h-fit">
+                                <span class="material-symbols-outlined text-xl">description</span>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-slate-700 text-sm">支持的格式</h4>
+                                <p class="text-xs text-slate-500 mt-1 leading-relaxed">PDF、TXT、DOC、DOCX 格式文档。</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4">
+                            <div class="bg-primary/10 text-primary rounded-lg p-2 h-fit">
+                                <span class="material-symbols-outlined text-xl">straighten</span>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-slate-700 text-sm">大小限制</h4>
+                                <p class="text-xs text-slate-500 mt-1 leading-relaxed">单个文件不超过 25MB。</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4">
+                            <div class="bg-primary/10 text-primary rounded-lg p-2 h-fit">
+                                <span class="material-symbols-outlined text-xl">high_quality</span>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-slate-700 text-sm">内容要求</h4>
+                                <p class="text-xs text-slate-500 mt-1 leading-relaxed">建议上传药品说明书或临床指南。</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4">
+                            <div class="bg-primary/10 text-primary rounded-lg p-2 h-fit">
+                                <span class="material-symbols-outlined text-xl">security</span>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-slate-700 text-sm">隐私保护</h4>
+                                <p class="text-xs text-slate-500 mt-1 leading-relaxed">文档仅用于问答分析。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Status Card -->
+                <div class="bg-gradient-to-br from-primary to-indigo-600 rounded-xl p-6 text-white shadow-lg">
+                    <h4 class="font-bold text-lg mb-2 flex items-center gap-2">
+                        <span class="material-symbols-outlined">analytics</span>
+                        系统状态
+                    </h4>
+                    <p class="text-white/80 text-xs mb-4">解析引擎运行正常</p>
+                    <div class="flex items-center gap-2 bg-white/20 rounded-full px-3 py-1.5 w-fit">
+                        <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+                        <span class="text-xs font-medium uppercase tracking-wider">Online</span>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-white/20 grid grid-cols-2 gap-3">
+                        <div>
+                            <div class="text-2xl font-bold" id="totalChunks">0</div>
+                            <div class="text-xs text-white/70">已解析切块</div>
+                        </div>
+                        <div>
+                            <div class="text-2xl font-bold" id="totalDocs">0</div>
+                            <div class="text-xs text-white/70">文档数量</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="w-full py-6 px-8 text-center text-slate-400 text-sm border-t border-slate-200/50 mt-auto">
+            © 2024 医疗用药智能问答系统 - 专业、精准、智能的用药辅助决策工具
+        </footer>
+    </div>
+
+    <script>
+        let selectedFiles = [];
+        let uploadedFiles = [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initUpload();
+            loadStats();
+        });
+
+        function initUpload() {
+            const uploadZone = document.getElementById('uploadZone');
+            const fileInput = document.getElementById('fileInput');
+
+            uploadZone.addEventListener('click', (e) => {
+                if (e.target.tagName !== 'BUTTON') fileInput.click();
+            });
+
+            fileInput.addEventListener('change', (e) => handleFiles(e.target.files));
+
+            uploadZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadZone.classList.add('dragover');
+            });
+
+            uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+
+            uploadZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadZone.classList.remove('dragover');
+                handleFiles(e.dataTransfer.files);
+            });
+        }
+
+        function handleFiles(files) {
+            selectedFiles = Array.from(files);
+            renderSelectedFiles();
+        }
+
+        function renderSelectedFiles() {
+            const container = document.getElementById('fileListContainer');
+            const list = document.getElementById('fileList');
+
+            if (selectedFiles.length === 0) {
+                container.classList.add('hidden');
+                return;
+            }
+
+            container.classList.remove('hidden');
+            list.innerHTML = selectedFiles.map((file, i) => `
+                <div class="flex items-center gap-3 p-3 bg-slate-50 rounded-lg group">
+                    <span class="material-symbols-outlined text-primary">${getFileIcon(file.name)}</span>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-slate-700 truncate">${file.name}</p>
+                        <p class="text-xs text-slate-400">${formatFileSize(file.size)}</p>
+                    </div>
+                    <button onclick="removeFile(${i})" class="text-slate-400 hover:text-red-500 p-1 rounded">
+                        <span class="material-symbols-outlined text-lg">close</span>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function removeFile(index) {
+            selectedFiles.splice(index, 1);
+            renderSelectedFiles();
+        }
+
+        function getFileIcon(name) {
+            const ext = name.split('.').pop().toLowerCase();
+            if (ext === 'pdf') return 'picture_as_pdf';
+            if (['doc', 'docx'].includes(ext)) return 'description';
+            return 'article';
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+        }
+
+        async function uploadFiles() {
+            if (selectedFiles.length === 0) {
+                showStatus('请选择要上传的文件', 'error');
+                return;
+            }
+
+            const source = document.getElementById('fileSource').value;
+
+            for (const file of selectedFiles) {
+                showUploadProgress(file.name);
+                const formData = new FormData();
+                formData.append('file', file);
+                formData.append('source', source);
+
+                try {
+                    const xhr = new XMLHttpRequest();
+                    xhr.upload.onprogress = (e) => {
+                        if (e.lengthComputable) updateProgress(Math.round((e.loaded / e.total) * 100));
+                    };
+                    xhr.onload = () => {
+                        if (xhr.status === 200) {
+                            const result = JSON.parse(xhr.responseText);
+                            addUploadedFile(file.name, source, result.chunk_count || 0);
+                            showStatus(`"${file.name}" 上传成功`, 'success');
+                        } else {
+                            showStatus(`"${file.name}" 上传失败`, 'error');
+                        }
+                        hideUploadProgress();
+                    };
+                    xhr.onerror = () => { showStatus('上传失败', 'error'); hideUploadProgress(); };
+                    xhr.open('POST', '/api/upload');
+                    xhr.send(formData);
+                } catch (error) {
+                    showStatus('上传失败: ' + error.message, 'error');
+                    hideUploadProgress();
+                }
+            }
+
+            selectedFiles = [];
+            renderSelectedFiles();
+        }
+
+        function showUploadProgress(name) {
+            document.getElementById('uploadProgress').classList.remove('hidden');
+            document.getElementById('uploadFileName').textContent = name;
+            updateProgress(0);
+        }
+
+        function updateProgress(pct) {
+            document.getElementById('uploadPercent').textContent = pct + '%';
+            document.getElementById('progressBar').style.width = pct + '%';
+        }
+
+        function hideUploadProgress() {
+            document.getElementById('uploadProgress').classList.add('hidden');
+            loadStats();
+        }
+
+        function addUploadedFile(name, source, chunks) {
+            uploadedFiles.push({ name, source, chunks, date: new Date().toLocaleDateString() });
+            renderUploadedFiles();
+        }
+
+        function renderUploadedFiles() {
+            const empty = document.getElementById('emptyState');
+            const table = document.getElementById('uploadedTable');
+            const list = document.getElementById('uploadedList');
+            const count = document.getElementById('fileCount');
+
+            count.textContent = `共计 ${uploadedFiles.length} 个文档`;
+
+            if (uploadedFiles.length === 0) {
+                empty.classList.remove('hidden');
+                table.classList.add('hidden');
+                return;
+            }
+
+            empty.classList.add('hidden');
+            table.classList.remove('hidden');
+
+            const labels = { medicine: '药品说明书', guide: '用药指南', instruction: '使用说明' };
+            list.innerHTML = uploadedFiles.map(f => `
+                <tr class="hover:bg-slate-50/50 transition-colors">
+                    <td class="py-4">
+                        <div class="flex items-center gap-3">
+                            <span class="material-symbols-outlined text-primary">${getFileIcon(f.name)}</span>
+                            <span class="font-medium text-slate-700">${f.name}</span>
+                        </div>
+                    </td>
+                    <td class="py-4 text-sm text-slate-600">${labels[f.source] || f.source}</td>
+                    <td class="py-4">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-700">解析完成</span>
+                    </td>
+                    <td class="py-4 text-sm text-slate-500">${f.chunks} 个</td>
+                </tr>
+            `).join('');
+        }
+
+        async function uploadText() {
+            const content = document.getElementById('textContent').value;
+            const source = document.getElementById('textSource').value;
+
+            if (!content.trim()) {
+                showStatus('请输入文档内容', 'error');
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/upload/text', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ content, source })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showStatus(`上传成功，解析 ${data.chunk_count} 个切块`, 'success');
+                    document.getElementById('textContent').value = '';
+                    loadStats();
+                } else {
+                    showStatus('上传失败: ' + (data.error || '未知错误'), 'error');
+                }
+            } catch (e) {
+                showStatus('上传失败: ' + e.message, 'error');
+            }
+        }
+
+        async function uploadQA() {
+            const question = document.getElementById('qaQuestion').value;
+            const answer = document.getElementById('qaAnswer').value;
+            const category = document.getElementById('qaCategory').value;
+            const keywords = document.getElementById('qaKeywords').value;
+
+            if (!question.trim() || !answer.trim()) {
+                showStatus('请填写问题和答案', 'error');
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/qa', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question, answer, category, keywords: keywords || null })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showStatus('问答对添加成功', 'success');
+                    document.getElementById('qaQuestion').value = '';
+                    document.getElementById('qaAnswer').value = '';
+                    document.getElementById('qaKeywords').value = '';
+                } else {
+                    showStatus('添加失败', 'error');
+                }
+            } catch (e) {
+                showStatus('添加失败: ' + e.message, 'error');
+            }
+        }
+
+        function showStatus(msg, type) {
+            const el = document.getElementById('statusMessage');
+            el.textContent = msg;
+            el.className = `rounded-xl p-4 font-medium text-sm ${type === 'success' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`;
+            el.classList.remove('hidden');
+            setTimeout(() => el.classList.add('hidden'), 5000);
+        }
+
+        async function loadStats() {
+            try {
+                const res = await fetch('/api/stats');
+                const stats = await res.json();
+                document.getElementById('totalDocs').textContent = stats.total_docs || 0;
+                document.getElementById('totalChunks').textContent = stats.total_vectors || 0;
+            } catch (e) {
+                console.error('加载统计失败:', e);
+            }
+        }
+
+        function switchTab(tab) {
+            ['file', 'text', 'qa'].forEach(t => {
+                document.getElementById(t + 'Tab').classList.toggle('hidden', t !== tab);
+                const btn = document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1));
+                if (t === tab) {
+                    btn.className = 'px-6 py-3 text-sm font-bold text-primary border-b-2 border-primary -mb-px transition-colors';
+                } else {
+                    btn.className = 'px-6 py-3 text-sm font-medium text-slate-500 hover:text-slate-700 transition-colors';
+                }
+            });
+        }
+    </script>
+</body>
+</html>

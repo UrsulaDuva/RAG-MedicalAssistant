@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>医疗用药智能问答系统</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#4a8fe3",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#121820",
+                    },
+                    fontFamily: {
+                        "display": ["Manrope", "sans-serif"]
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Manrope', 'Noto Sans SC', sans-serif;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .nav-glass {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+        body {
+            background: radial-gradient(circle at top right, rgba(74, 144, 226, 0.15), transparent),
+                        radial-gradient(circle at bottom left, rgba(139, 92, 246, 0.1), transparent),
+                        #f6f7f8;
+        }
+        .hero-image {
+            border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+    </style>
+</head>
+<body class="font-display text-slate-900 min-h-screen">
+    <div class="flex flex-col min-h-screen">
+        <!-- Navigation Bar -->
+        <nav class="sticky top-0 z-50 nav-glass border-b border-slate-200/50">
+            <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="bg-primary p-2 rounded-xl">
+                        <span class="material-symbols-outlined text-white text-2xl">medical_services</span>
+                    </div>
+                    <span class="text-xl font-bold text-slate-900">医疗用药智能问答系统</span>
+                </div>
+                <div class="hidden md:flex items-center gap-10">
+                    <a class="text-primary font-bold text-sm border-b-2 border-primary pb-1" href="/">首页</a>
+                    <a class="text-slate-600 hover:text-primary transition-colors font-medium text-sm" href="/chat">智能问答</a>
+                    <a class="text-slate-600 hover:text-primary transition-colors font-medium text-sm" href="/static/upload.html">文档上传</a>
+                    <a class="text-slate-600 hover:text-primary transition-colors font-medium text-sm" href="/static/knowledge.html">知识库</a>
+                </div>
+                <div class="flex items-center gap-4">
+                    <a class="text-slate-600 hover:text-primary transition-colors flex items-center gap-1.5 font-medium text-sm" href="#">
+                        <span class="material-symbols-outlined text-lg">person</span>
+                        个人中心
+                    </a>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="flex-grow">
+            <!-- Hero Section -->
+            <section class="relative pt-20 pb-16 px-6 overflow-hidden">
+                <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                    <div class="relative z-10 flex flex-col items-start">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold mb-6">
+                            <span class="material-symbols-outlined text-sm">auto_awesome</span>
+                            <span>新一代 AI 医疗助手</span>
+                        </div>
+                        <div class="flex flex-col items-center lg:items-start w-fit">
+                            <h1 class="text-5xl lg:text-6xl font-extrabold text-slate-900 leading-[1.15] mb-6 whitespace-nowrap">
+                                智慧用药，<span class="text-primary">精准问答</span>
+                            </h1>
+                            <p class="text-lg text-slate-600 leading-relaxed max-w-xl mb-10 text-left w-full">
+                                基于领先的 AI 大语言模型，为您提供权威、实时、专业的医疗用药指导。通过海量医学指南解析，确保每一次问答都科学准确。
+                            </p>
+                            <div class="flex justify-center w-full">
+                                <a href="/chat" class="bg-primary hover:bg-primary/90 text-white px-10 py-4 rounded-2xl text-lg font-bold transition-all shadow-xl shadow-primary/40 flex items-center gap-3 group">
+                                    <span>立即开始咨询</span>
+                                    <span class="material-symbols-outlined text-2xl group-hover:translate-x-2 transition-transform">arrow_right_alt</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="relative">
+                        <div class="absolute -top-20 -right-20 w-96 h-96 bg-primary/10 rounded-full blur-3xl"></div>
+                        <div class="absolute -bottom-20 -left-20 w-80 h-80 bg-purple-500/10 rounded-full blur-3xl"></div>
+                        <div class="relative hero-image overflow-hidden max-w-md w-full mx-auto">
+                            <img src="/static/avatar.jpg" alt="医疗助手" class="w-full h-auto object-cover rounded-2xl">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Feature Cards Section -->
+            <section id="features" class="py-20 px-6">
+                <div class="max-w-7xl mx-auto">
+                    <div class="text-center mb-16">
+                        <h2 class="text-3xl font-bold text-slate-900 mb-4">核心服务能力</h2>
+                        <div class="h-1 w-20 bg-primary mx-auto rounded-full"></div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        <!-- 智能问答 -->
+                        <div class="glass-card p-8 rounded-xl hover:shadow-2xl hover:-translate-y-2 transition-all duration-300">
+                            <div class="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center mb-6 text-primary">
+                                <span class="material-symbols-outlined text-4xl">chat_bubble</span>
+                            </div>
+                            <h3 class="text-xl font-bold mb-3 text-slate-900">智能问答</h3>
+                            <p class="text-slate-600 leading-relaxed mb-6">
+                                搭载先进 AI 引擎，秒级响应您的用药疑惑。提供适应症、用法用量、禁忌症等全方位指导。
+                            </p>
+                            <a class="text-primary font-bold flex items-center gap-1 group" href="/chat">
+                                开启对话 <span class="material-symbols-outlined text-sm group-hover:translate-x-1 transition-transform">chevron_right</span>
+                            </a>
+                        </div>
+                        <!-- 文档上传 -->
+                        <div class="glass-card p-8 rounded-xl hover:shadow-2xl hover:-translate-y-2 transition-all duration-300">
+                            <div class="w-16 h-16 bg-purple-100 rounded-2xl flex items-center justify-center mb-6 text-purple-600">
+                                <span class="material-symbols-outlined text-4xl">cloud_upload</span>
+                            </div>
+                            <h3 class="text-xl font-bold mb-3 text-slate-900">文档上传</h3>
+                            <p class="text-slate-600 leading-relaxed mb-6">
+                                支持多种格式的指南文档上传。通过智能解析，将枯燥的纸质文档转化为可搜索、可问答的知识源。
+                            </p>
+                            <a class="text-primary font-bold flex items-center gap-1 group" href="/static/upload.html">
+                                上传文档 <span class="material-symbols-outlined text-sm group-hover:translate-x-1 transition-transform">chevron_right</span>
+                            </a>
+                        </div>
+                        <!-- 知识库 -->
+                        <div class="glass-card p-8 rounded-xl hover:shadow-2xl hover:-translate-y-2 transition-all duration-300">
+                            <div class="w-16 h-16 bg-green-100 rounded-2xl flex items-center justify-center mb-6 text-emerald-600">
+                                <span class="material-symbols-outlined text-4xl">menu_book</span>
+                            </div>
+                            <h3 class="text-xl font-bold mb-3 text-slate-900">知识库</h3>
+                            <p class="text-slate-600 leading-relaxed mb-6">
+                                结构化存储数万条医学知识。轻松浏览最新药典、临床指南及专家共识，构建权威医学大脑。
+                            </p>
+                            <a class="text-primary font-bold flex items-center gap-1 group" href="/static/knowledge.html">
+                                浏览库 <span class="material-symbols-outlined text-sm group-hover:translate-x-1 transition-transform">chevron_right</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Stats Section -->
+            <section class="py-16 px-6 bg-primary/5">
+                <div class="max-w-7xl mx-auto">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+                        <div class="flex flex-col items-center text-center">
+                            <span class="text-5xl font-extrabold text-primary mb-2">1,100+</span>
+                            <span class="text-slate-600 font-medium">已解析问答数据</span>
+                        </div>
+                        <div class="flex flex-col items-center text-center border-x-0 md:border-x border-slate-200">
+                            <span class="text-5xl font-extrabold text-primary mb-2">99%</span>
+                            <span class="text-slate-600 font-medium">问答准确率</span>
+                        </div>
+                        <div class="flex flex-col items-center text-center">
+                            <span class="text-5xl font-extrabold text-primary mb-2">24/7</span>
+                            <span class="text-slate-600 font-medium">全天候在线服务</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="bg-white border-t border-slate-200 pt-16 pb-8 px-6">
+            <div class="max-w-7xl mx-auto">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+                    <div class="col-span-1 md:col-span-1">
+                        <div class="flex items-center gap-3 mb-6">
+                            <div class="bg-primary p-1.5 rounded-lg">
+                                <span class="material-symbols-outlined text-white text-xl">medical_services</span>
+                            </div>
+                            <span class="text-lg font-bold text-slate-900">用药指南系统</span>
+                        </div>
+                        <p class="text-slate-500 text-sm leading-relaxed">
+                            专注于用药指南领域的 AI 技术研发，致力于为医疗行业提供更智能、更高效的决策支持。
+                        </p>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-slate-900 mb-6">产品功能</h4>
+                        <ul class="space-y-4">
+                            <li><a class="text-slate-500 hover:text-primary text-sm transition-colors" href="/chat">智能诊断问答</a></li>
+                            <li><a class="text-slate-500 hover:text-primary text-sm transition-colors" href="/static/upload.html">医学指南解析</a></li>
+                            <li><a class="text-slate-500 hover:text-primary text-sm transition-colors" href="/static/knowledge.html">知识库管理</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-slate-900 mb-6">服务支持</h4>
+                        <ul class="space-y-4">
+                            <li><a class="text-slate-500 hover:text-primary text-sm transition-colors" href="#">常见问题</a></li>
+                            <li><a class="text-slate-500 hover:text-primary text-sm transition-colors" href="#">技术文档</a></li>
+                            <li><a class="text-slate-500 hover:text-primary text-sm transition-colors" href="#">API 接口</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-slate-900 mb-6">联系我们</h4>
+                        <ul class="space-y-4">
+                            <li class="flex items-center gap-2 text-slate-500 text-sm">
+                                <span class="material-symbols-outlined text-lg">mail</span>
+                                support@mediguide.ai
+                            </li>
+                            <li class="flex items-center gap-2 text-slate-500 text-sm">
+                                <span class="material-symbols-outlined text-lg">phone_in_talk</span>
+                                400-123-4567
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="border-t border-slate-100 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+                    <p class="text-slate-400 text-sm">© 2024 医疗用药智能问答系统. All rights reserved.</p>
+                    <div class="flex gap-6">
+                        <a class="text-slate-400 hover:text-primary text-sm" href="#">隐私政策</a>
+                        <a class="text-slate-400 hover:text-primary text-sm" href="#">服务条款</a>
+                        <a class="text-slate-400 hover:text-primary text-sm" href="#">免责声明</a>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+</body>
+</html>
